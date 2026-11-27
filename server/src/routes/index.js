@@ -13,8 +13,17 @@ import * as finance from "../controllers/financeController.js";
 import * as dividends from "../controllers/dividendController.js";
 import * as sms from "../controllers/smsController.js";
 import { dashboard } from "../controllers/dashboardController.js";
+import { uploadAvatar } from "../utils/avatarUpload.js";
+import quickRecordRoutes from "./quickRecordRoutes.js";
 
 const router = Router();
+
+// User avatar routes (profile picture management)
+// These need to be defined BEFORE the global protect middleware for multer to work correctly
+// The protect middleware is applied inline to check authentication
+router.post("/users/me/avatar", protect, uploadAvatar.single("avatar"), members.uploadUserAvatar);
+router.delete("/users/me/avatar", protect, members.deleteUserAvatar);
+
 router.use(protect); // everything below needs login
 
 // Dashboard
@@ -55,6 +64,7 @@ router.post("/loans/:id/repayments", adminOnly, loans.recordRepayment);
 
 // Fines
 router.get("/fines", adminOnly, fines.listFines);
+router.get("/chamas/:chamaId/fines", adminOnly, fines.listChamaFines);
 router.post("/fines", adminOnly, fines.issueFine);
 router.patch("/fines/:id", adminOnly, fines.updateFine);
 

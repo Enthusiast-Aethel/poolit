@@ -65,15 +65,21 @@ export default function MyLoans() {
       )}
 
       {e && (
-        <section className="relative overflow-hidden rounded-xl bg-primary-container text-surface-bright p-5 shadow-xl">
+        <section className="relative overflow-hidden rounded-xl p-5 shadow-xl">
+          <img
+            src="/images/heroes/juan-jose-estrada-DD7Mc4_i790-unsplash.jpg"
+            alt="Loans hero"
+            className="absolute inset-0 w-full h-full object-cover object-center top-0"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#093E3B]/75 to-[#136B64]/75" />
           <div className="absolute -right-8 -top-8 w-44 h-44 rounded-full bg-secondary-container opacity-10 blur-2xl pointer-events-none" />
-          <p className="font-label-md text-label-md text-secondary-fixed uppercase tracking-wider font-bold">You can borrow now</p>
-          <div className="flex items-baseline gap-2 mt-2">
+          <p className="relative z-10 font-label-md text-label-md text-white uppercase tracking-wider font-bold">You can borrow now</p>
+          <div className="relative z-10 flex items-baseline gap-2 mt-2 text-white">
             <span className="font-headline-sm text-headline-sm font-extrabold text-secondary-fixed">KES</span>
             <span className="font-currency-stat text-currency-stat font-extrabold tracking-tight">{Math.round(e.available).toLocaleString("en-KE")}</span>
           </div>
-          <p className="mt-2 font-body-sm text-body-sm text-on-primary-container">{kes(e.savings)} savings x {e.limit && e.savings ? (e.limit / e.savings).toFixed(0) : 3} = {kes(e.limit)}, less {kes(e.outstanding)} you still owe.</p>
-          <button className="mt-4 w-full h-12 rounded-xl bg-secondary-container text-on-secondary-container font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-transform disabled:opacity-60"
+          <p className="relative z-10 mt-2 font-body-sm text-body-sm text-white/90">{kes(e.savings)} savings x {e.limit && e.savings ? (e.limit / e.savings).toFixed(0) : 3} = {kes(e.limit)}, less {kes(e.outstanding)} you still owe.</p>
+          <button className="relative z-10 mt-4 w-full h-12 rounded-xl bg-secondary-container text-on-secondary-container font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-transform disabled:opacity-60"
             onClick={() => setApplying(true)} disabled={!(e.available > 0)}>
             <Icon name="add_circle" fill className="text-[20px]" /> Apply for a loan
           </button>

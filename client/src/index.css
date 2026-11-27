@@ -2,6 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* Brand */
+  --color-primary-dark: #093E3B;
+  --color-primary: #136B64;
+  --color-accent-gold: #C89B3C;
+
+  /* Neutrals */
+  --bg-canvas: #F5F7F8;
+  --bg-surface: #FFFFFF;
+  --text-primary: #1E293B;
+  --text-secondary: #64748B;
+  --border-subtle: #E2E8F0;
+
+  /* Status & Charts */
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-alert: #F97316;
+  --color-info: #0EA5E9;
+  --color-ai: #6366F1;
+}
+
 @layer base {
   html, body, #root { min-height: 100vh; }
   body {

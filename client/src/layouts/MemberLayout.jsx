@@ -7,7 +7,7 @@ const NAV = [
   { to: "/app", label: "Home", icon: "dashboard", end: true },
   { to: "/app/savings", label: "Savings", icon: "savings" },
   { to: "/app/loans", label: "Loans", icon: "payments" },
-  { to: "/app/welfare", label: "Welfare", icon: "shield_with_heart" },
+  { to: "/app/welfare", label: "Welfare", icon: "shield_person" },
   { to: "/app/statement", label: "Statement", icon: "receipt_long" },
 ];
 

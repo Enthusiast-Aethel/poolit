@@ -42,14 +42,20 @@ export default function MySavings() {
         <p className="font-body-md text-body-md text-on-surface-variant">Everything you have contributed to the chama.</p>
       </div>
 
-      <div className="relative overflow-hidden rounded-xl bg-primary-container text-surface-bright p-5 shadow-xl">
+      <div className="relative overflow-hidden rounded-xl p-5 shadow-xl">
+        <img
+          src="/images/heroes/ninthgrid-eW9pQYULLb8-unsplash.jpg"
+          alt="Savings hero"
+          className="absolute inset-0 w-full h-full object-cover object-center top-0"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#093E3B]/75 to-[#136B64]/75" />
         <div className="absolute -right-8 -top-8 w-44 h-44 rounded-full bg-secondary-container opacity-10 blur-2xl pointer-events-none" />
-        <p className="font-label-md text-label-md text-secondary-fixed uppercase tracking-wider font-bold">Total savings</p>
-        <div className="flex items-baseline gap-2 mt-2">
+        <p className="relative z-10 font-label-md text-label-md text-white uppercase tracking-wider font-bold">Total savings</p>
+        <div className="relative z-10 flex items-baseline gap-2 mt-2 text-white">
           <span className="font-headline-sm text-headline-sm font-extrabold text-secondary-fixed">KES</span>
           <span className="font-currency-stat text-currency-stat font-extrabold tracking-tight">{Math.round(s.savings).toLocaleString("en-KE")}</span>
         </div>
-        <div className="mt-4 rounded-xl bg-primary/60 p-3.5 flex items-center justify-between gap-3">
+        <div className="relative z-10 mt-4 rounded-xl bg-primary/60 p-3.5 flex items-center justify-between gap-3 text-white">
           <div>
             <p className="font-label-sm text-label-sm text-on-primary-container">Monthly contribution</p>
             <p className="font-label-lg text-label-lg font-bold">{kes(s.monthlyAmount)}</p>

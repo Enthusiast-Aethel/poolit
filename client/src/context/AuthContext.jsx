@@ -30,13 +30,27 @@ export function AuthProvider({ children }) {
     setUser(nextUser);
   };
 
+  // Update user avatar (used by Account page)
+  const setAvatar = (avatarUrl) => {
+    setUser(prev => prev ? { ...prev, avatarUrl } : null);
+  };
+
   const logout = () => {
     localStorage.removeItem(TOKEN_KEY);
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, setSession, isAdmin: user?.role === "chairperson" }}>
+    <AuthContext.Provider value={{ 
+      user, 
+      loading, 
+      login, 
+      logout, 
+      setSession, 
+      setAvatar, 
+      isAdmin: user?.role === "chairperson",
+      isSuperAdmin: user?.isSuperAdmin === true,
+    }}>
       {children}
     </AuthContext.Provider>
   );

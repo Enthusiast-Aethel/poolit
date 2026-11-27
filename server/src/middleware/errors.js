@@ -14,7 +14,22 @@ export const notFound = (req, res) =>
 
 export const errorHandler = (err, req, res, next) => {
   let status = err.status || 500;
-  if (["ValidationError", "CastError"].includes(err.name) || err.code === 11000) status = 400;
+  let message = err.message;
+
+  // Handle multer-specific errors
+  if (err.code === "LIMIT_FILE_SIZE") {
+    status = 400;
+    message = "File too large. Maximum size is 4MB.";
+  } else if (err.code === "LIMIT_UNEXPECTED_FILE") {
+    status = 400;
+    message = "Unexpected file field in upload.";
+  } else if (err.name === "SyntaxError" && err.message.includes("Unexpected token")) {
+    status = 400;
+    message = "Invalid request format.";
+  } else if (["ValidationError", "CastError"].includes(err.name) || err.code === 11000) {
+    status = 400;
+  }
+
   if (status === 500) console.error(err);
-  res.status(status).json({ message: err.message });
+  res.status(status).json({ message });
 };

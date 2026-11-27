@@ -78,7 +78,7 @@ export default function MerryGoRound() {
               <p className="font-label-sm text-label-sm text-secondary-fixed font-bold tracking-wider uppercase">Next to receive · Turn #{current.position}</p>
               <div className="mt-2 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                 <div className="flex items-center gap-4">
-                  <Avatar name={current.member.name} size="w-14 h-14" />
+                  <Avatar name={current.member.name} size="w-14 h-14" avatarUrl={current.member.avatarUrl} />
                   <div>
                     <h2 className="font-headline-md text-headline-md font-bold">{current.member.name}</h2>
                     <p className="font-body-md text-body-md text-primary-fixed-dim">{current.member.memberNo ? `#${current.member.memberNo}` : ""}{current.member.phone ? ` · ${current.member.phone}` : ""}</p>
@@ -114,7 +114,7 @@ export default function MerryGoRound() {
                   {c.rounds.map((r) => (
                     <tr key={r.position} className={r === current ? "bg-primary-fixed" : ""}>
                       <td className={`${tdCls} font-mono font-bold`}>#{String(r.position).padStart(2, "0")}</td>
-                      <td className={tdCls}><div className="flex items-center gap-3"><Avatar name={r.member.name} size="w-8 h-8" />
+                      <td className={tdCls}><div className="flex items-center gap-3"><Avatar name={r.member.name} size="w-8 h-8" avatarUrl={r.member.avatarUrl} />
                         <div><div className="font-label-lg text-label-lg font-bold">{r.member.name}</div><div className="font-body-sm text-body-sm text-on-surface-variant">{r.member.memberNo ? `#${r.member.memberNo}` : ""}</div></div></div></td>
                       <td className={tdCls}>{fullDate(r.scheduledDate)}</td>
                       <td className={`${tdCls} text-right`}>{kes(r.payout)}</td>

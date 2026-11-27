@@ -30,7 +30,7 @@ export const welfareSummary = asyncHandler(async (req, res) => {
   const [settings, type, claims, fund] = await Promise.all([
     Settings.get(),
     ContributionType.findOne({ code: "welfare" }),
-    WelfarePayout.find().populate("member", "name memberNo").sort("-date"),
+    WelfarePayout.find().populate("member", "name memberNo avatarUrl").sort("-date"),
     fundBalance(),
   ]);
   const levies = type ? await Contribution.find({ type: type._id }).select("amount paidOn").lean() : [];

@@ -1,11 +1,14 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
+import { useChama } from "./context/ChamaContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ComingSoon from "./components/ComingSoon";
 import Login from "./pages/Login";
 import AdminLayout from "./layouts/AdminLayout";
+import SuperAdminLayout from "./layouts/SuperAdminLayout";
 import MemberLayout from "./layouts/MemberLayout";
+
 const Overview = lazy(() => import("./pages/admin/Overview"));
 const Members = lazy(() => import("./pages/admin/Members"));
 const Contributions = lazy(() => import("./pages/admin/Contributions"));
@@ -19,6 +22,8 @@ const Dividends = lazy(() => import("./pages/admin/Dividends"));
 const Finance = lazy(() => import("./pages/admin/Finance"));
 const Settings = lazy(() => import("./pages/admin/Settings"));
 const Messages = lazy(() => import("./pages/admin/Messages"));
+const SuperAdminConsole = lazy(() => import("./pages/admin/SuperAdminConsole"));
+
 import ChangePassword from "./pages/ChangePassword";
 import MemberHome from "./pages/member/Home";
 import Account from "./pages/member/Account";
@@ -26,6 +31,15 @@ import MySavings from "./pages/member/Savings";
 import MyLoans from "./pages/member/Loans";
 import MyWelfare from "./pages/member/Welfare";
 import Statement from "./pages/member/Statement";
+
+export const ADMIN_ROLES = ["chairperson", "treasurer"];
+
+export function useIsChamaAdmin() {
+  const { user } = useAuth();
+  const { activeChamaMember } = useChama();
+  const role = activeChamaMember?.role ?? user?.role;
+  return ADMIN_ROLES.includes(role);
+}
 
 // Admin screens load on demand, so members on mobile data never download them
 const page = (Page) => (
@@ -35,10 +49,15 @@ const page = (Page) => (
 );
 
 function RootRedirect() {
-  const { user, loading } = useAuth();
-  if (loading) return null;
+  const { user, loading: authLoading } = useAuth();
+  const { activeChamaMember, loading: chamaLoading } = useChama();
+
+  if (authLoading || chamaLoading) return null;
   if (!user) return <Navigate to="/login" replace />;
-  return <Navigate to={user.role === "chairperson" ? "/admin" : "/app"} replace />;
+  if (user.isSuperAdmin) return <Navigate to="/super-admin" replace />;
+
+  const role = activeChamaMember?.role ?? user.role;
+  return <Navigate to={ADMIN_ROLES.includes(role) ? "/admin" : "/app"} replace />;
 }
 
 export default function App() {
@@ -48,7 +67,14 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/change-password" element={<ChangePassword />} />
 
-      {/* Chairperson portal */}
+      {/* Super Admin portal - visible only to platform admins */}
+      <Route element={<ProtectedRoute superAdmin />}>
+        <Route path="/super-admin" element={<SuperAdminLayout />}>
+          <Route index element={page(SuperAdminConsole)} />
+        </Route>
+      </Route>
+
+      {/* Admin portal (Chairperson & Treasurer) */}
       <Route element={<ProtectedRoute admin />}>
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={page(Overview)} />
@@ -67,7 +93,7 @@ export default function App() {
         </Route>
       </Route>
 
-      {/* Member portal (the chairperson can view it too) */}
+      {/* Member portal (admins can view it too) */}
       <Route element={<ProtectedRoute />}>
         <Route path="/app" element={<MemberLayout />}>
           <Route index element={<MemberHome />} />

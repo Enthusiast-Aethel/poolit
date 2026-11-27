@@ -15,8 +15,18 @@ const fineSchema = new mongoose.Schema(
     paidOn: Date,
     note: String,
     issuedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    // Audit trail for bulk resolution
+    resolvedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    resolvedAt: Date,
+    resolutionMethod: { type: String, enum: ["payment", "waiver"] },
+    paymentReference: String,
+    paymentMethod: String,
+    waivedReason: String,
   },
   { timestamps: true }
 );
+
+// Index for tenant-scoped queries by member's chama
+fineSchema.index({ member: 1, status: 1 });
 
 export default mongoose.model("Fine", fineSchema);

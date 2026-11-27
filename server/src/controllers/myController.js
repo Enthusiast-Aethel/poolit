@@ -177,7 +177,7 @@ export const myStatement = asyncHandler(async (req, res) => {
     },
     member: {
       name: me.name, memberNo: me.memberNo, phone: me.phone, email: me.email, role: me.role,
-      joinDate: me.joinDate, nationalId: mask(me.nationalId),
+      joinDate: me.joinDate, nationalId: mask(me.nationalId), avatarUrl: me.avatarUrl || null,
     },
     summary: {
       savings, borrowingLimit: elig.limit, owed: elig.outstanding, available: elig.available,

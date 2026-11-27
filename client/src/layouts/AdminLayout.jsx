@@ -1,7 +1,7 @@
 import { NavLink, Link, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { APP_NAME, CHAMA_NAME } from "../config";
-import { initials } from "../utils/format";
+import { Avatar } from "../components/ui";
 import Icon from "../components/Icon";
 
 const NAV = [
@@ -51,9 +51,7 @@ export default function AdminLayout() {
                   {user.memberNo && <span className="font-body-sm text-body-sm text-primary-fixed-dim">#{user.memberNo}</span>}
                 </div>
               </div>
-              <div className="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-sm text-label-sm font-bold">
-                {initials(user.name)}
-              </div>
+              <Avatar name={user.name} size="w-8 h-8" avatarUrl={user.avatarUrl} />
               <Link to="/app/account" aria-label="My account and password" title="My account and password" className="text-on-primary-container hover:text-on-primary">
                 <Icon name="manage_accounts" className="text-[20px]" />
               </Link>

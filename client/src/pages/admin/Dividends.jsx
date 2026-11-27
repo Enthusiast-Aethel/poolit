@@ -130,7 +130,7 @@ export default function Dividends() {
                 {d.allocations.map((a, i) => (
                   <tr key={a._id} className="hover:bg-surface-container-low">
                     <td className={`${tdCls} font-mono text-on-surface-variant`}>{i + 1}</td>
-                    <td className={tdCls}><div className="flex items-center gap-3"><Avatar name={a.member?.name} size="w-8 h-8" /><div><div className="font-label-lg text-label-lg font-bold">{a.member?.name}</div><div className="font-body-sm text-body-sm text-on-surface-variant">{a.member?.memberNo ? `#${a.member.memberNo}` : ""}</div></div></div></td>
+                    <td className={tdCls}><div className="flex items-center gap-3"><Avatar name={a.member?.name} size="w-8 h-8" avatarUrl={a.member?.avatarUrl} /><div><div className="font-label-lg text-label-lg font-bold">{a.member?.name}</div><div className="font-body-sm text-body-sm text-on-surface-variant">{a.member?.memberNo ? `#${a.member.memberNo}` : ""}</div></div></div></td>
                     <td className={`${tdCls} text-right`}>{kes(a.savings)}</td>
                     <td className={`${tdCls} text-right`}>{(a.share * 100).toFixed(2)}%</td>
                     <td className={`${tdCls} text-right font-bold`}>{kes(a.amount)}</td>

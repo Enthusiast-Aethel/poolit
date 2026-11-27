@@ -84,12 +84,12 @@ export const matrix = asyncHandler(async (req, res) => {
   if (!type) throw new HttpError(404, "Contribution type not found");
 
   const [members, contribs] = await Promise.all([
-    User.find({ isActive: true }).select("name memberNo role joinDate").sort("memberNo name"),
+    User.find({ isActive: true }).select("name memberNo role joinDate avatarUrl").sort("memberNo name"),
     Contribution.find({ type: type._id, year }).lean(),
   ]);
 
   const rows = members.map((m) => ({
-    member: { id: m._id, name: m.name, memberNo: m.memberNo, role: m.role },
+    member: { id: m._id, name: m.name, memberNo: m.memberNo, role: m.role, avatarUrl: m.avatarUrl || null },
     joinDate: m.joinDate,
     months: Array(12).fill(0),
     total: 0,

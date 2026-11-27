@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import api from "../../api/client";
 import useFetch from "../../hooks/useFetch";
 import Icon from "../../components/Icon";
+import QuickRecordDrawer from "../../components/quick-record/QuickRecordDrawer";
+import { useChama } from "../../context/ChamaContext";
 import { useToast } from "../../components/Toast";
 import {
   PageHeader, StatCard, Modal, Field, Loading, ErrorNote, Avatar,
@@ -58,11 +60,17 @@ export default function Contributions() {
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState("all");
   const [record, setRecord] = useState(null); // { member?, month? }
+  const [showQuickRecord, setShowQuickRecord] = useState(false);
 
   const matrix = useFetch(`/contributions/matrix?year=${year}&type=${typeCode}`);
   const types = useFetch("/contribution-types");
   const members = useFetch("/members");
   const dash = useFetch("/dashboard");
+
+  const reloadAll = () => {
+    matrix.reload();
+    dash.reload();
+  };
 
   const m = matrix.data;
   const today = useMemo(() => new Date(), []);
@@ -110,6 +118,14 @@ export default function Contributions() {
             {[thisYear, thisYear - 1, thisYear - 2].map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
           <button className={btnSecondary} onClick={exportCsv}><Icon name="download" className="text-[20px]" /> Export</button>
+          <button
+            type="button"
+            onClick={() => setShowQuickRecord(true)}
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-xl bg-secondary text-on-secondary font-label-lg text-label-lg font-bold hover:bg-primary-container transition-colors"
+          >
+            <Icon name="quick_record" className="text-[20px]" />
+            Quick Record
+          </button>
           <button className={btnPrimary} onClick={() => setRecord({})}><Icon name="add_circle" className="text-[20px]" /> Record payment</button>
         </>}
       />
@@ -170,7 +186,7 @@ export default function Contributions() {
                     <tr key={row.member.id} className="group">
                       <td className="sticky left-0 z-10 bg-surface-container-lowest group-hover:bg-surface-container-low px-4 py-2 border-b border-outline-variant/30">
                         <div className="flex items-center gap-3">
-                          <Avatar name={row.member.name} size="w-8 h-8" />
+                          <Avatar name={row.member.name} size="w-8 h-8" avatarUrl={row.member.avatarUrl} />
                           <div className="min-w-0">
                             <div className="font-label-md text-label-md font-bold truncate">{row.member.name}</div>
                             <div className="font-body-sm text-body-sm text-on-surface-variant">{row.member.memberNo ? `#${row.member.memberNo}` : "—"}</div>
@@ -223,7 +239,16 @@ export default function Contributions() {
         <RecordModal
           initial={record} matrix={m} members={members.data} types={types.data}
           onClose={() => setRecord(null)}
-          onSaved={() => { setRecord(null); matrix.reload(); dash.reload(); }}
+          onSaved={() => { setRecord(null); reloadAll(); }}
+        />
+      )}
+
+      {showQuickRecord && (
+        <QuickRecordDrawer
+          open={showQuickRecord}
+          onClose={() => setShowQuickRecord(false)}
+          initialTab="bulk"
+          onSuccess={reloadAll}
         />
       )}
     </div>

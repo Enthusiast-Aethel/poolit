@@ -1,40 +1,110 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
+import { useChama } from "../../context/ChamaContext";
 import Icon from "../../components/Icon";
+import QuickRecordDrawer from "../../components/quick-record/QuickRecordDrawer";
 import { kes } from "../../utils/format";
 
 export default function Overview() {
   const { user } = useAuth();
+  const { activeChama } = useChama();
   const [d, setD] = useState(null);
   const [error, setError] = useState("");
+  const [showQuickRecord, setShowQuickRecord] = useState(false);
+
+  const loadDashboard = useCallback(() => {
+    api
+      .get("/dashboard")
+      .then((r) => setD(r.data))
+      .catch(() => setError("Could not load the dashboard."));
+  }, []);
 
   useEffect(() => {
-    api.get("/dashboard").then((r) => setD(r.data)).catch(() => setError("Could not load the dashboard."));
-  }, []);
+    loadDashboard();
+  }, [loadDashboard]);
 
   if (error) return <p className="text-error font-body-md">{error}</p>;
   if (!d) return <p className="text-on-surface-variant font-body-md">Loading dashboard…</p>;
 
+  const banner = activeChama?.bannerUrl;
+  const defaultHeroImage = "/images/heroes/joyce-busola-L9U5UUScnHY-unsplash.jpg";
+
   return (
     <div className="flex flex-col w-full">
-      {/* Banner */}
-      <section className="relative overflow-hidden rounded-xl bg-primary-container text-on-primary p-6 lg:p-8 shadow-md">
-        <div className="absolute -right-16 -top-16 w-80 h-80 rounded-full bg-secondary-container/15 blur-3xl pointer-events-none" />
-        <div className="relative z-10 space-y-2 max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
-            <Icon name="shield_person" fill className="text-[15px]" /> Chairperson
-          </span>
-          <h1 className="font-headline-lg text-headline-lg font-bold tracking-tight">Welcome, {user.name}</h1>
-          <p className="font-body-md text-body-md text-primary-fixed-dim leading-relaxed">
-            You approve member loans, record contributions and payouts, and manage the chama rules.
-          </p>
-          <p className="flex items-center gap-2 font-body-sm text-body-sm text-on-primary-container">
-            <Icon name="group" className="text-[16px] text-tertiary-fixed" /> {d.members} active members
-          </p>
+      {/* Hero Banner */}
+      <div className="mb-6">
+        <div className="relative overflow-hidden rounded-xl shadow-md">
+          {/* Background image layer */}
+          <img
+            src={banner || defaultHeroImage}
+            alt={`${activeChama?.name || "Chama"} banner`}
+            className="absolute inset-0 w-full h-full object-cover object-center top-0"
+            onError={(e) => {
+              if (banner && e.target.src !== defaultHeroImage) {
+                e.target.src = defaultHeroImage;
+              }
+            }}
+          />
+
+          {/* Gradient overlay */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#093E3B] to-[#136B64] opacity-80" />
+
+          {/* Decorative blur circle */}
+          <div className="absolute -right-16 -top-16 w-80 h-80 rounded-full bg-secondary-container/15 blur-3xl pointer-events-none" />
+
+          {/* Content layer */}
+          <div className="relative z-10 p-6 lg:p-8 max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C89B3C]/20 text-[#C89B3C] font-label-sm text-label-sm mb-3">
+              <Icon name="shield_person" fill className="text-[14px]" />
+              Chairperson
+            </span>
+            <h1 className="font-headline-lg text-headline-lg font-bold text-white tracking-tight mb-2">
+              Welcome, {user.name}
+            </h1>
+            <p className="font-body-md text-body-md text-white/90 mb-4 max-w-md">
+              You approve member loans, record contributions and payouts, and manage the chama rules.
+            </p>
+            <p className="flex items-center gap-2 font-body-sm text-body-sm text-white/80">
+              <Icon name="group" className="text-[16px]" /> {d.members} active members
+            </p>
+
+            {/* Quick action buttons */}
+            <div className="flex flex-wrap items-center gap-3 mt-4">
+              <button
+                type="button"
+                onClick={() => setShowQuickRecord(true)}
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-xl bg-secondary text-on-secondary font-label-lg text-label-lg font-bold hover:bg-primary-container transition-colors"
+              >
+                <Icon name="quick_record" className="text-[20px]" />
+                Quick Record
+              </button>
+              <Link
+                to="/admin/contributions"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-xl bg-secondary text-on-secondary font-label-lg text-label-lg font-bold hover:bg-primary-container transition-colors"
+              >
+                <Icon name="add_circle" className="text-[20px]" />
+                Record contribution
+              </Link>
+              <Link
+                to="/admin/loans"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg font-bold hover:bg-primary transition-colors"
+              >
+                <Icon name="payments" className="text-[20px]" />
+                Review loans
+              </Link>
+              <Link
+                to="/admin/meetings"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-xl bg-surface-container text-on-surface font-label-lg text-label-lg font-bold hover:bg-surface-container-high transition-colors"
+              >
+                <Icon name="add_alarm" className="text-[20px]" />
+                Schedule meeting
+              </Link>
+            </div>
+          </div>
         </div>
-      </section>
+      </div>
 
       {/* KPI cards */}
       <section className="mt-8 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
@@ -88,7 +158,7 @@ export default function Overview() {
             </div>
             <div className="mt-3 font-headline-md text-headline-md font-bold text-primary-container">{kes(d.expensesThisYear)}</div>
           </div>
-          <p className="mt-4 font-body-sm text-body-sm text-on-surface-variant">Recorded under Expenses &amp; investments.</p>
+          <p className="mt-4 font-body-sm text-body-sm text-on-surface-variant">Recorded under Expenses & investments.</p>
         </div>
       </section>
 
@@ -110,6 +180,15 @@ export default function Overview() {
           </Link>
         </div>
       </section>
+
+      {showQuickRecord && (
+        <QuickRecordDrawer
+          open={showQuickRecord}
+          onClose={() => setShowQuickRecord(false)}
+          initialTab="single"
+          onSuccess={loadDashboard}
+        />
+      )}
     </div>
   );
 }

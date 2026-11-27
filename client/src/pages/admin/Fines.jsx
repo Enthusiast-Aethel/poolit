@@ -3,11 +3,13 @@ import api from "../../api/client";
 import useFetch from "../../hooks/useFetch";
 import Icon from "../../components/Icon";
 import IssueFineModal, { FINE_REASONS } from "../../components/IssueFineModal";
+import QuickRecordDrawer from "../../components/quick-record/QuickRecordDrawer";
 import { useToast } from "../../components/Toast";
 import {
   PageHeader, StatCard, Pill, Avatar, Loading, ErrorNote, EmptyRow, SectionTabs,
   inputCls, btnPrimary, btnSecondary, thCls, tdCls,
 } from "../../components/ui";
+import { useChama } from "../../context/ChamaContext";
 import { kes } from "../../utils/format";
 import { fullDate } from "../../utils/dates";
 import { downloadCsv } from "../../utils/csv";
@@ -17,13 +19,16 @@ const STATUS = { unpaid: ["bad", "Unpaid"], paid: ["good", "Paid"], waived: ["ne
 
 export default function Fines() {
   const toast = useToast();
-  const { data, loading, error, reload } = useFetch("/fines");
+  const { activeChama } = useChama();
+  const { data, loading, error, reload } = useFetch(activeChama ? `/chamas/${activeChama._id}/fines` : "/fines");
   const members = useFetch("/members");
+  const contributionTypes = useFetch("/contribution-types");
   const settings = useFetch("/settings");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const [reason, setReason] = useState("all");
   const [issuing, setIssuing] = useState(false);
+  const [showQuickRecord, setShowQuickRecord] = useState(false);
 
   const fines = data || [];
   const sum = (list) => list.reduce((s, f) => s + f.amount, 0);
@@ -66,6 +71,14 @@ export default function Fines() {
         subtitle="Penalties under the chama rules. Mark them paid when the money is received, or waive them with a reason."
         actions={<>
           <button className={btnSecondary} onClick={exportCsv}><Icon name="download" className="text-[20px]" /> Export</button>
+          <button
+            type="button"
+            onClick={() => setShowQuickRecord(true)}
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-xl bg-secondary text-on-secondary font-label-lg text-label-lg font-bold hover:bg-primary-container transition-colors"
+          >
+            <Icon name="quick_record" className="text-[20px]" />
+            Quick Record
+          </button>
           <button className={btnPrimary} onClick={() => setIssuing(true)}><Icon name="gavel" className="text-[20px]" /> Issue fine</button>
         </>}
       />
@@ -122,7 +135,7 @@ export default function Fines() {
                         <td className={`${tdCls} font-mono text-on-surface-variant`}>{f.fineNo || f._id.slice(-6)}</td>
                         <td className={tdCls}>
                           <div className="flex items-center gap-3">
-                            <Avatar name={f.member?.name} size="w-9 h-9" />
+                            <Avatar name={f.member?.name} size="w-9 h-9" avatarUrl={f.member?.avatarUrl} />
                             <div>
                               <div className="font-label-lg text-label-lg font-bold">{f.member?.name}</div>
                               <div className="font-body-sm text-body-sm text-on-surface-variant">{f.member?.memberNo ? `#${f.member.memberNo}` : ""}</div>
@@ -159,6 +172,16 @@ export default function Fines() {
 
       {issuing && members.data && (
         <IssueFineModal members={members.data} settings={settings.data} onClose={() => setIssuing(false)} onSaved={() => { setIssuing(false); reload(); }} />
+      )}
+
+      {showQuickRecord && (
+        <QuickRecordDrawer
+          open={showQuickRecord}
+          onClose={() => setShowQuickRecord(false)}
+          initialTab="fines"
+          onSuccess={reload}
+          activeChama={activeChama}
+          fines={fines} />
       )}
     </div>
   );

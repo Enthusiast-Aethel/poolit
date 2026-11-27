@@ -50,7 +50,7 @@ export const listCycles = asyncHandler(async (req, res) => {
 
 // Any logged-in member can see the order (transparency)
 export const getCycle = asyncHandler(async (req, res) => {
-  const cycle = await MerryGoRound.findById(req.params.id).populate("rounds.member", "name memberNo phone");
+  const cycle = await MerryGoRound.findById(req.params.id).populate("rounds.member", "name memberNo phone avatarUrl");
   if (!cycle) throw new HttpError(404, "Cycle not found");
 
   const collected = await Contribution.aggregate([

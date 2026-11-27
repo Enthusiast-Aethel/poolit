@@ -22,11 +22,13 @@ const userSchema = new mongoose.Schema(
     },
     isActive: { type: Boolean, default: true },
     memberNo: { type: String, unique: true, sparse: true },
+    avatarUrl: { type: String, default: null }, // URL/path to user's profile photo
     joinDate: { type: Date, default: Date.now },
     registrationPaid: { type: Boolean, default: false },
     smsOptOut: { type: Boolean, default: false }, // does not want text messages
     mustChangePassword: { type: Boolean, default: false }, // set for temporary passwords
     passwordChangedAt: Date, // sign-ins from before this moment stop working
+    isSuperAdmin: { type: Boolean, default: false }, // platform-wide admin (can create/manage chamas)
     nationalId: { type: String, trim: true, select: false },
     nextOfKin: { name: String, relationship: String, phone: String },
   },

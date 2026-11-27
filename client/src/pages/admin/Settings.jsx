@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { useChama } from "../../context/ChamaContext";
 import api from "../../api/client";
 import useFetch from "../../hooks/useFetch";
 import Icon from "../../components/Icon";
 import { useToast } from "../../components/Toast";
 import { PageHeader, Modal, Field, Loading, ErrorNote, Pill, inputCls, btnPrimary, btnSecondary } from "../../components/ui";
+import BannerUploader from "../../components/BannerUploader";
 import { ROLE_LABEL } from "../../utils/labels";
 import { kes } from "../../utils/format";
 import { fullDate } from "../../utils/dates";
@@ -45,9 +47,11 @@ export default function Settings() {
   const { data, loading, error, reload } = useFetch("/settings");
   const types = useFetch("/contribution-types");
   const members = useFetch("/members");
+  const { activeChamaId } = useChama();
   const [f, setF] = useState(null);
   const [saving, setSaving] = useState(false);
   const [showLog, setShowLog] = useState(false);
+  const [showBannerUploader, setShowBannerUploader] = useState(false);
 
   useEffect(() => { if (data) setF(structuredClone(data)); }, [data]);
   const dirty = f && data && JSON.stringify(f) !== JSON.stringify(data);
@@ -115,6 +119,42 @@ export default function Settings() {
           {txt("Postal or physical address", "address")}
           {txt("Bank details", "bankDetails", { area: true, wide: true, hint: "For example: bank, branch and account number." })}
         </Section>
+
+        {activeChamaId && (
+          <div className="mt-4">
+            <button
+              onClick={() => setShowBannerUploader(true)}
+              className="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-bold hover:bg-primary transition-colors"
+            >
+              <Icon name="edit" className="text-[18px] mr-1.5" />
+              Edit banner
+            </button>
+          </div>
+        )}
+
+        {showBannerUploader && activeChamaId && (
+          <Modal
+            title="Chama banner"
+            subtitle="Upload a custom cover image for your Chama"
+            icon="photo"
+            onClose={() => setShowBannerUploader(false)}
+            size="max-w-md"
+            footer={
+              <button className={btnSecondary} onClick={() => setShowBannerUploader(false)}>
+                Cancel
+              </button>
+            }
+          >
+            <BannerUploader
+              chamaId={activeChamaId}
+              currentBanner={f?.bannerUrl}
+              chamaName={f?.chamaName}
+              onUploadSuccess={(url) => {
+                setF((prev) => ({ ...prev, bannerUrl: url }));
+              }}
+            />
+          </Modal>
+        )}
 
         <Section icon="savings" title="Contributions" note="Amounts are set per contribution type below. Add a new type any time, such as a building fund or special levy.">
           {num("Monthly contribution is due on day", "contributionDueDay", { min: 1, max: 28, hint: "Day of the month (1 to 28). The grace period is set under Fines." })}

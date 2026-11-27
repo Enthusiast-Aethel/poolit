@@ -120,7 +120,7 @@ export default function Loans() {
                         <td className={`${tdCls} font-mono text-on-surface-variant`}>{l.loanNo || l._id.slice(-6)}</td>
                         <td className={tdCls}>
                           <div className="flex items-center gap-3">
-                            <Avatar name={l.member?.name} size="w-9 h-9" />
+                            <Avatar name={l.member?.name} size="w-9 h-9" avatarUrl={l.member?.avatarUrl} />
                             <div>
                               <div className="font-label-lg text-label-lg font-bold">{l.member?.name}</div>
                               <div className="font-body-sm text-body-sm text-on-surface-variant">{l.member?.memberNo ? `#${l.member.memberNo}` : ""}</div>

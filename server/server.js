@@ -1,0 +1,1 @@
+app.use("/api/mpesa", require("./routes/mpesaRoutes"));

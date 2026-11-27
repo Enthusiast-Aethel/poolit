@@ -1,17 +1,48 @@
 import Fine from "../models/Fine.js";
+import ChamaMember from "../models/ChamaMember.js";
 import Settings from "../models/Settings.js";
 import { asyncHandler, HttpError } from "../middleware/errors.js";
 import { calcFine } from "../utils/rules.js";
 import { nextNo } from "../utils/nextNo.js";
 import { notifyLater } from "../services/notify.js";
 
-const REASON = { late_contribution: "late contribution", missed_meeting: "missed meeting", late_repayment: "late loan repayment", other: "other" };
+const REASON = {
+  late_contribution: "late contribution",
+  missed_meeting: "missed meeting",
+  late_repayment: "late loan repayment",
+  other: "other",
+};
 
 const RULE_KEY = {
   late_contribution: "lateContribution",
   missed_meeting: "missedMeeting",
   late_repayment: "lateRepayment",
 };
+
+async function queryFines({ status, member, chamaId }) {
+  const filter = {};
+  if (status) filter.status = status;
+
+  if (chamaId) {
+    const chamaMemberIds = await ChamaMember.find({
+      chama: chamaId,
+      status: "active",
+    }).distinct("user");
+
+    if (member) {
+      const isInChama = chamaMemberIds.some(
+        (id) => id.toString() === member.toString()
+      );
+      filter.member = isInChama ? member : null;
+    } else {
+      filter.member = { $in: chamaMemberIds };
+    }
+  } else if (member) {
+    filter.member = member;
+  }
+
+  return Fine.find(filter).populate("member", "name memberNo").sort("-dateIssued");
+}
 
 // If "amount" is omitted we calculate it from the chairperson's fine rules
 export const issueFine = asyncHandler(async (req, res) => {
@@ -29,18 +60,31 @@ export const issueFine = asyncHandler(async (req, res) => {
   }
 
   const fine = await Fine.create({
-    member, reason, amount: final, note, dateIssued,
+    member,
+    reason,
+    amount: final,
+    note,
+    dateIssued,
     fineNo: await nextNo(Fine, "FN"),
     issuedBy: req.user._id,
   });
-  notifyLater("fineIssued", member, { amount: Math.round(final).toLocaleString("en-KE"), reason: REASON[reason] || "other" });
+  notifyLater("fineIssued", member, {
+    amount: Math.round(final).toLocaleString("en-KE"),
+    reason: REASON[reason] || "other",
+  });
   res.status(201).json(fine);
 });
 
 export const listFines = asyncHandler(async (req, res) => {
-  const filter = {};
-  ["status", "member"].forEach((k) => req.query[k] && (filter[k] = req.query[k]));
-  res.json(await Fine.find(filter).populate("member", "name memberNo").sort("-dateIssued"));
+  const { status, member, chamaId } = req.query;
+  res.json(await queryFines({ status, member, chamaId }));
+});
+
+export const listChamaFines = asyncHandler(async (req, res) => {
+  const { status, member } = req.query;
+  const chamaId = req.params.chamaId || req.params.id;
+  if (!chamaId) throw new HttpError(400, "chamaId is required");
+  res.json(await queryFines({ status, member, chamaId }));
 });
 
 export const updateFine = asyncHandler(async (req, res) => {

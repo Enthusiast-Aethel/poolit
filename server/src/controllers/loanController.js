@@ -17,7 +17,8 @@ const disbursedVars = (loan) => ({
 });
 
 const round = (n) => Math.round(n * 100) / 100;
-const isAdmin = (u) => u.role === "chairperson";
+const ADMIN_ROLES = ["chairperson", "treasurer"];
+const isAdmin = (u) => ADMIN_ROLES.includes(u.role);
 
 // Builds the repayment schedule and starts the loan
 function activate(loan, startDate = new Date()) {

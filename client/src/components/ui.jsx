@@ -1,7 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import Icon from "./Icon";
 import { initials } from "../utils/format";
+import HeroBanner from "./HeroBanner";
 
 // ---------- shared class names ----------
 export const inputCls =
@@ -74,11 +75,26 @@ export function LoanStatusPill({ status }) {
   return <Pill tone={tone}>{label}</Pill>;
 }
 
-export const Avatar = ({ name, size = "w-10 h-10" }) => (
-  <div className={`${size} rounded-full bg-primary-container text-secondary-fixed flex items-center justify-center font-label-md text-label-md font-bold shrink-0`}>
-    {initials(name)}
-  </div>
-);
+export const Avatar = ({ name, size = "w-10 h-10", avatarUrl, className = "" }) => {
+  const [imgError, setImgError] = useState(false);
+  const displayInitials = !avatarUrl || imgError;
+
+  return (
+    <div className={`${size} rounded-full bg-primary-container text-secondary-fixed flex items-center justify-center font-label-md text-label-md font-bold shrink-0 ${className}`}>
+      {displayInitials ? (
+        initials(name)
+      ) : (
+        <img
+          src={avatarUrl}
+          alt={name || "Avatar"}
+          className="w-full h-full object-cover rounded-full"
+          onError={() => setImgError(true)}
+          onLoad={() => setImgError(false)}
+        />
+      )}
+    </div>
+  );
+};
 
 export const Loading = ({ text = "Loading…" }) => (
   <div className="py-16 text-center text-on-surface-variant font-body-md">{text}</div>
@@ -157,3 +173,5 @@ export function Modal({ title, subtitle, icon = "edit_note", onClose, children, 
     </div>
   );
 }
+
+export { HeroBanner };

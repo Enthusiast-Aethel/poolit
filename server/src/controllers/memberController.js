@@ -8,12 +8,16 @@ import { publicUser } from "./authController.js";
 import { loadStats } from "../utils/stats.js";
 import { standing } from "../utils/standing.js";
 import { getEligibility } from "../utils/eligibility.js";
+import { uploadUserAvatar, deleteUserAvatar } from "./avatarController.js";
 
 const mask = (v = "") => (v.length > 4 ? v.slice(0, 2) + "*".repeat(v.length - 4) + v.slice(-2) : v ? "****" : "");
 
+// Re-export avatar handlers
+export { uploadUserAvatar, deleteUserAvatar };
+
 // Light list for dropdowns (record payment, new loan, issue fine)
 export const listMembers = asyncHandler(async (req, res) => {
-  res.json(await User.find().select("name memberNo phone role isActive").sort("memberNo name"));
+  res.json(await User.find().select("name memberNo phone role isActive avatarUrl").sort("memberNo name"));
 });
 
 // Lightweight list so a member can pick guarantors (no personal data)

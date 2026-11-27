@@ -10,6 +10,7 @@ const signToken = (id) =>
 export const publicUser = (u) => ({
   id: u._id, name: u.name, email: u.email, phone: u.phone,
   memberNo: u.memberNo, role: u.role, joinDate: u.joinDate, mustChangePassword: !!u.mustChangePassword,
+  avatarUrl: u.avatarUrl || null,
 });
 
 // One more than the highest member number, keeping the style already in use (001, M011, ...)

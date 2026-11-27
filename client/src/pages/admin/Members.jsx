@@ -117,7 +117,7 @@ export default function Members() {
                       <td className={`${tdCls} font-mono text-on-surface-variant`}>{r.memberNo || "—"}</td>
                       <td className={tdCls}>
                         <div className="flex items-center gap-3">
-                          <Avatar name={r.name} size="w-9 h-9" />
+                          <Avatar name={r.name} size="w-9 h-9" avatarUrl={r.avatarUrl} />
                           <div>
                             <div className="font-label-lg text-label-lg font-bold">{r.name}</div>
                             <div className="font-body-sm text-body-sm text-on-surface-variant">{ROLE_LABEL[r.role]}</div>

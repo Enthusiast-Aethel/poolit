@@ -143,7 +143,7 @@ export default function Welfare() {
                         <tr key={c._id} className="hover:bg-surface-container-low">
                           <td className={tdCls}><div className="font-mono text-on-surface-variant">{c.claimNo || c._id.slice(-6)}</div><div className="font-body-sm text-body-sm text-on-surface-variant">{fullDate(c.date)}</div></td>
                           <td className={tdCls}>
-                            <div className="flex items-center gap-3"><Avatar name={c.member?.name} size="w-9 h-9" />
+                            <div className="flex items-center gap-3"><Avatar name={c.member?.name} size="w-9 h-9" avatarUrl={c.member?.avatarUrl} />
                               <div><div className="font-label-lg text-label-lg font-bold">{c.member?.name}</div>
                                 <div className="font-body-sm text-body-sm text-on-surface-variant">{c.beneficiary ? `For ${c.beneficiary}${c.relationship ? ` (${c.relationship})` : ""}` : ""}</div></div></div>
                           </td>
